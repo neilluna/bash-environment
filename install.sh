@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
-SCRIPT_VERSION=9.0.0
+readonly SCRIPT_VERSION=1.0.1
 
-SCRIPT_NAME=$(basename ${BASH_SOURCE[0]})
-SCRIPT_DIR=$(dirname ${BASH_SOURCE[0]})
-SCRIPT_PATH=${BASH_SOURCE[0]}
+readonly SCRIPT_NAME=$(basename ${BASH_SOURCE[0]})
+readonly SCRIPT_DIR=$(dirname ${BASH_SOURCE[0]})
+readonly SCRIPT_PATH=${BASH_SOURCE[0]}
 
 function echo_usage()
 {
@@ -20,15 +20,15 @@ function echo_usage()
 }
 
 # ANSI color escape sequences for use in echo_color().
-BLACK='\e[30m'
-RED='\e[31m'
-GREEN='\e[32m'
-YELLOW='\e[33m'
-BLUE='\e[34m'
-MAGENTA='\e[35m'
-CYAN='\e[36m'
-WHITE='\e[37m'
-RESET='\e[0m'
+readonly BLACK='\e[30m'
+readonly RED='\e[31m'
+readonly GREEN='\e[32m'
+readonly YELLOW='\e[33m'
+readonly BLUE='\e[34m'
+readonly MAGENTA='\e[35m'
+readonly CYAN='\e[36m'
+readonly WHITE='\e[37m'
+readonly RESET='\e[0m'
 
 # Echo a color message.
 # Echoing ANSI escape codes for color works, yet tput does not.
@@ -66,6 +66,16 @@ function echo_error_and_exit()
 	exit 1
 }
 
+# Set the mode of a file or directory.
+# Usage: set_mode mode file_or_dir
+function set_mode()
+{
+	local mode=${1}
+	local file_or_dir=${2}
+	echo_info "Setting mode for ${file_or_dir} to ${mode} ..."
+	sudo chmod ${mode} ${file_or_dir}
+}
+
 # Copy a file without inheriting the source file mode.
 # Set the destination file mode after copying.
 # Usage: copy_and_mode mode src_file dst_file
@@ -76,16 +86,16 @@ function copy_and_mode()
 	local dst=${3}
 	echo_info "Copying ${src} to ${dst} ..."
 	cp --no-preserve=mode ${src} ${dst}
-	echo_info "Setting mode for ${dst} to ${mode} ..."
-	chmod ${mode} ${dst}
+	set_mode ${mode} ${dst}
 }
 
 # Parse the options using GNU getopt.
 # On Mac OS X and FreeBSD, you have to install GNU getopt separately.
-GETOPT_SHORT_OPTIONS="v"
-GETOPT_LONG_OPTIONS="help,version"
-PARSED_ARGS=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
+readonly GETOPT_SHORT_OPTIONS="v"
+readonly GETOPT_LONG_OPTIONS="help,version"
+parsed_args=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
 return_code=${?}
+readonly PARSED_ARGS=${parsed_args}
 if [ ${return_code} -ne 0 ]; then
 	echo_error_and_exit "getopt returned ${return_code}" >&2
 fi
@@ -139,9 +149,9 @@ copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/misc-aliases.sh ${HOME}/.bashrc.d/misc
 copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/misc-vars.sh ${HOME}/.bashrc.d/misc-vars.sh
 
 # Text lines that delimit the hook in ~/.bashrc.
-BLOCK_START='# bash-environment - Start of block'
-BLOCK_END='# bash-environment - End of block'
-BLOCK_WARNING='# Do not remove or modify any of the lines in this block.'
+readonly BLOCK_START='# bash-environment - Start of block'
+readonly BLOCK_END='# bash-environment - End of block'
+readonly BLOCK_WARNING='# Do not remove or modify any of the lines in this block.'
 
 # Install or replace the hook in ~/.bashrc.
 sed -i "/^${BLOCK_START}/,/^${BLOCK_END}/d" ${HOME}/.bashrc
