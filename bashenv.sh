@@ -14,13 +14,13 @@ function echo_usage()
 	echo ""
 	echo "Usage: ${SCRIPT_NAME} [options] args"
 	echo ""
-	echo "Args:"
-	echo "  bashrcdir      Print the local bashrc.d directory path."
-	echo "  install        Install the bash-environment framework."
-	echo ""
 	echo "Options:"
 	echo "      --help     Output this help information."
 	echo "  -v, --version  Output the version."
+	echo ""
+	echo "Arguments:"
+	echo "  bashrcdir      Print the local bashrc.d directory path."
+	echo "  install        Install the bash-environment framework."
 }
 
 # ANSI color escape sequences for use in echo_color().
@@ -159,7 +159,11 @@ if [ ${#} -gt 0 ]; then
 	elif [ "${1}" = "install" ]; then
 		install=true
 	else
-		echo_error_and_exit "Invalid argument -- '${1}'" >&2
+		while [ ${#} -gt 0 ]; do
+			echo_error "Invalid argument -- '${1}'" >&2
+			shift
+		done
+		exit 1
 	fi
 else
 	echo_error_and_exit "No argument provided" >&2

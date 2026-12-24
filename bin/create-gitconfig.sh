@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 
-script_version=2.0.0
+readonly SCRIPT_VERSION=1.0.0
 
-script_name=$(basename ${BASH_SOURCE[0]})
-script_dir=$(dirname ${BASH_SOURCE[0]})
-script_path=${BASH_SOURCE[0]}
+readonly SCRIPT_NAME=$(basename ${BASH_SOURCE[0]})
+readonly SCRIPT_DIR=$(dirname ${BASH_SOURCE[0]})
+readonly SCRIPT_PATH=${BASH_SOURCE[0]}
 
-function echo_usage() {
-	echo "${script_name} - Version ${script_version}"
+function echo_usage()
+{
+	echo "${SCRIPT_NAME} - Version ${SCRIPT_VERSION}"
 	echo ""
 	echo "Create a default .gitconfig file in the home directory."
 	echo ""
-	echo "Usage: ${script_name} [options] name email"
+	echo "Usage: ${SCRIPT_NAME} [options] name email"
 	echo ""
 	echo "Options:"
 	echo "      --help     Output this help information."
@@ -24,40 +25,48 @@ function echo_usage() {
 }
 
 # ANSI color escape sequences for use in echo_color().
-black='\e[30m'
-red='\e[31m'
-green='\e[32m'
-yellow='\e[33m'
-blue='\e[34m'
-magenta='\e[35m'
-cyan='\e[36m'
-white='\e[37m'
-reset='\e[0m'
+readonly BLACK='\e[30m'
+readonly RED='\e[31m'
+readonly GREEN='\e[32m'
+readonly YELLOW='\e[33m'
+readonly BLUE='\e[34m'
+readonly MAGENTA='\e[35m'
+readonly CYAN='\e[36m'
+readonly WHITE='\e[37m'
+readonly RESET='\e[0m'
 
-# Echo color messages.
+# Echo a color message.
 # Echoing ANSI escape codes for color works, yet tput does not.
 # This may be caused by tput not being able to determine the terminal type.
 # Usage: echo_color color message
 function echo_color()
 {
-	color=${1}
-	message=${2}
-	echo -e "${color}${message}${reset}"
+	local color=${1}
+	local message=${2}
+	echo -e "${color}${message}${RESET}"
+}
+
+# Echo an informational message.
+# Usage: echo_info message
+function echo_info()
+{
+	local message=${1}
+	echo_color ${CYAN} "${message}"
 }
 
 # Echo an error message.
 # Usage: echo_error message
 function echo_error()
 {
-	message=${1}
-	echo_color ${red} "${message}"
+	local message=${1}
+	echo_color ${RED} "${SCRIPT_NAME}: Error: ${message}"
 }
 
 # Echo an error message and exit.
 # Usage: echo_error_and_exit message
 function echo_error_and_exit()
 {
-	message=${1}
+	local message=${1}
 	echo_error "${message}"
 	exit 1
 }
@@ -69,19 +78,19 @@ verbose=no
 
 # Parse the options using GNU getopt.
 # On Mac OS X and FreeBSD, you have to install GNU getopt separately.
-short_options="v"
-long_options="help,verbose,version"
-parsed_args=$(getopt -o ${short_options} -l ${long_options} -n ${script_name} -- "${@}")
+readonly GETOPT_SHORT_OPTIONS="v"
+readonly GETOPT_LONG_OPTIONS="help,verbose,version"
+parsed_args=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
 return_code=${?}
-if [ ${return_code} != 0 ]; then
-	echo_error_and_exit "${script_name}: Error: getopt returned ${return_code}" >&2
+readonly PARSED_ARGS=${parsed_args}
+if [ ${return_code} -ne 0 ]; then
+	echo_error_and_exit "getopt returned ${return_code}" >&2
 fi
 
 # Re-index positional arguments to match parsed structure.
-# The quotes around "${parsed_args}" are necessary.
-eval set -- "${parsed_args}"
+# The quotes around "${PARSED_ARGS}" are necessary.
+eval set -- "${PARSED_ARGS}"
 
-# Parse the command line arguments.
 # Parse the command line arguments.
 while true; do
 	case "${1}" in
@@ -94,7 +103,7 @@ while true; do
 			shift
 			;;
 		-v | --version)
-			echo "${script_version}"
+			echo "${SCRIPT_VERSION}"
 			exit 0
 			;;
 		--)
@@ -110,7 +119,7 @@ while [ ${#} -gt 0 ]; do
 		email=${1}
 	else
 		while [ ${#} -gt 0 ]; do
-			echo_error "${script_name}: Error: Invalid argument -- '${1}'" >&2
+			echo_error "Invalid argument -- '${1}'" >&2
 			shift
 		done
 		exit 1
@@ -118,12 +127,10 @@ while [ ${#} -gt 0 ]; do
 	shift
 done
 if [ -z "${name}" ]; then
-	echo_error "${script_name}: Error: Missing name parameter." >&2
-	exit 1
+	echo_error_and_exit "Missing name parameter." >&2
 fi
 if [ -z "${email}" ]; then
-	echo_error "${script_name}: Error: Missing email parameter." >&2
-	exit 1
+	echo_error_and_exit "Missing email parameter." >&2
 fi
 
 [ ${verbose} == yes ] && echo_info "Setting git user.name to ${name} ..."
