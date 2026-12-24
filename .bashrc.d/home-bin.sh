@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
-if [ -z "$(echo ':${PATH}:' | egrep '.*:(${HOME}|~)/bin:.*')" ]; then
+# Keep this script idempotent. It will probably be called multiple times.
+
+if [[ ":${PATH}:" != *":${HOME}/bin:"* ]]; then
 	PATH=${HOME}/bin:${PATH}
 fi
