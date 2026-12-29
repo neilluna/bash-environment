@@ -182,7 +182,9 @@ if [ "${install}" != "true" ]; then
 fi
 
 # Create the local bin directory.
-readonly LOCAL_BIN_DIR=${HOME}/bin
+echo_info "Determining where the local bin directory is ..."
+LOCAL_BIN_DIR="$(systemd-path user-binaries)" || exit 1
+readonly LOCAL_BIN_DIR
 create_dir dont_use_sudo ${LOCAL_BIN_DIR}
 
 # Copy the executable scripts to the local bin directory.
@@ -195,7 +197,7 @@ copy_and_mode u+x ${SCRIPT_DIR}/bin/source-bashrc.d-scripts.sh ${LOCAL_BIN_DIR}/
 create_dir dont_use_sudo ${LOCAL_BASHRC_D_DIR}
 
 # Copy the bashrc.d scripts to the local bashrc.d directory.
-copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/home-bin.sh ${LOCAL_BASHRC_D_DIR}/home-bin.sh
+copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/local-bin.sh ${LOCAL_BASHRC_D_DIR}/local-bin.sh
 copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/misc-aliases.sh ${LOCAL_BASHRC_D_DIR}/misc-aliases.sh
 copy_and_mode u+x ${SCRIPT_DIR}/.bashrc.d/misc-vars.sh ${LOCAL_BASHRC_D_DIR}/misc-vars.sh
 

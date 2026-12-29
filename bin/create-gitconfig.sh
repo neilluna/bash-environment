@@ -16,7 +16,6 @@ function echo_usage()
 	echo ""
 	echo "Options:"
 	echo "      --help     Output this help information."
-	echo "      --verbose  Verbose output."
 	echo "  -v, --version  Output the version."
 	echo ""
 	echo "Arguments:"
@@ -74,12 +73,11 @@ function echo_error_and_exit()
 # Argument variables with default values.
 name=
 email=
-verbose=no
 
 # Parse the options using GNU getopt.
 # On Mac OS X and FreeBSD, you have to install GNU getopt separately.
 readonly GETOPT_SHORT_OPTIONS="v"
-readonly GETOPT_LONG_OPTIONS="help,verbose,version"
+readonly GETOPT_LONG_OPTIONS="help,version"
 parsed_args=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
 return_code=${?}
 readonly PARSED_ARGS=${parsed_args}
@@ -97,10 +95,6 @@ while true; do
 		--help)
 			echo_usage
 			exit 0
-			;;
-		--verbose)
-			verbose=yes
-			shift
 			;;
 		-v | --version)
 			echo "${SCRIPT_VERSION}"
@@ -133,17 +127,17 @@ if [ -z "${email}" ]; then
 	echo_error_and_exit "Missing email parameter." >&2
 fi
 
-[ ${verbose} == yes ] && echo_info "Setting git user.name to ${name} ..."
+echo_info "Setting git user.name to ${name} ..."
 git config --global user.name "${name}" || exit 1
-[ ${verbose} == yes ] && echo_info "Setting git user.email to ${email} ..."
+echo_info "Setting git user.email to ${email} ..."
 git config --global user.email "${email}" || exit 1
-[ ${verbose} == yes ] && echo_info "Setting git core.autocrlf to false ..."
+echo_info "Setting git core.autocrlf to false ..."
 git config --global --bool core.autocrlf false || exit 1
-[ ${verbose} == yes ] && echo_info "Setting git core.filemode to false ..."
+echo_info "Setting git core.filemode to false ..."
 git config --global --bool core.filemode false || exit 1
-[ ${verbose} == yes ] && echo_info "Setting git credential.helper to cache --timeout=3600 ..."
+echo_info "Setting git credential.helper to cache --timeout=3600 ..."
 git config --global credential.helper "cache --timeout=3600" || exit 1
-[ ${verbose} == yes ] && echo_info "Setting git push.default to simple ..."
+echo_info "Setting git push.default to simple ..."
 git config --global push.default simple || exit 1
 
 exit 0

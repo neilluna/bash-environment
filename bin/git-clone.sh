@@ -16,7 +16,6 @@ function echo_usage()
 	echo ""
 	echo "Options:"
 	echo "      --help     Output this help information."
-	echo "      --verbose  Verbose output."
 	echo "  -v, --version  Output the version."
 	echo ""
 	echo "Arguments:"
@@ -74,12 +73,11 @@ function echo_error_and_exit()
 # Argument variables with default values.
 remote=
 local=
-verbose=no
 
 # Parse the options using GNU getopt.
 # On Mac OS X and FreeBSD, you have to install GNU getopt separately.
 readonly GETOPT_SHORT_OPTIONS="v"
-readonly GETOPT_LONG_OPTIONS="help,verbose,version"
+readonly GETOPT_LONG_OPTIONS="help,version"
 parsed_args=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
 return_code=${?}
 readonly PARSED_ARGS=${parsed_args}
@@ -97,10 +95,6 @@ while true; do
 		--help)
 			echo_usage
 			exit 0
-			;;
-		--verbose)
-			verbose=yes
-			shift
 			;;
 		-v | --version)
 			echo "${SCRIPT_VERSION}"
@@ -137,18 +131,18 @@ if [ -d ${local} ]; then
 fi
 
 # Clone the repo and change to its directory.
-[ ${verbose} == yes ] && echo_info "Cloning ${remote} to ${local} ..."
+echo_info "Cloning ${remote} to ${local} ..."
 git clone ${remote} ${local} || exit 1
 cd ${local} || exit 1
 
 # Fix autocrlf and filemode.
-[ ${verbose} == yes ] && echo_info "Setting core.autocrlf to false ..."
+echo_info "Setting core.autocrlf to false ..."
 git config core.autocrlf false || exit 1
-[ ${verbose} == yes ] && echo_info "Setting core.filemode to false ..."
+echo_info "Setting core.filemode to false ..."
 git config core.filemode false || exit 1
 
 # Get the default branch name.
 readonly DEFAULT_BRANCH=$(git remote show origin | grep "HEAD branch" | awk '{print $3}')
-[ ${verbose} == yes ] && echo_info "The default branch is '${DEFAULT_BRANCH}'"
+echo_info "The default branch is '${DEFAULT_BRANCH}'"
 
 exit 0

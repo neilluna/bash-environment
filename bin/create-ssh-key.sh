@@ -19,7 +19,6 @@ function echo_usage()
 	echo "      --help     Output this help information."
 	echo "  -h, --host     Specify the host name."
 	echo "  -u, --user     Specify the user name."
-	echo "      --verbose  Verbose output."
 	echo "  -v, --version  Output the version."
 	echo ""
 	echo "Note:"
@@ -78,12 +77,11 @@ function echo_error_and_exit()
 # Argument variables with default values.
 user=${USER}
 host=$(hostname)
-verbose=no
 
 # Parse the options using GNU getopt.
 # On Mac OS X and FreeBSD, you have to install GNU getopt separately.
 readonly GETOPT_SHORT_OPTIONS="h:u:v"
-readonly GETOPT_LONG_OPTIONS="help,host:,user:,verbose,version"
+readonly GETOPT_LONG_OPTIONS="help,host:,user:,version"
 parsed_args=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
 return_code=${?}
 readonly PARSED_ARGS=${parsed_args}
@@ -110,10 +108,6 @@ while true; do
 			user=${2}
 			shift 2
 			;;
-		--verbose)
-			verbose=yes
-			shift
-			;;
 		-v | --version)
 			echo "${SCRIPT_VERSION}"
 			exit 0
@@ -135,7 +129,7 @@ fi
 readonly COMMENT=id_${user}_${host}_$(date +%Y%m%d)
 readonly KEY_FILE=${COMMENT}
 
-[ ${verbose} == yes ] && echo_info "The key comment will be ${COMMENT}"
+echo_info "The key comment will be ${COMMENT}"
 
 if [ -f ${KEY_FILE} ]; then
 	echo_error_and_exit "${KEY_FILE} already exists."
@@ -146,10 +140,8 @@ if [ -f ${KEY_FILE}.pub ]; then
 fi
 
 ssh-keygen -C ${COMMENT} -f ${KEY_FILE} -N "" || exit 1
-if [ ${verbose} == yes ]; then
-	echo ""
-	echo_info "${KEY_FILE}.pub contains:"
-	cat ${KEY_FILE}.pub
-fi
+echo ""
+echo_info "${KEY_FILE}.pub contains:"
+cat ${KEY_FILE}.pub
 
 exit 0
