@@ -1,71 +1,94 @@
 #!/usr/bin/env bash
 
-script_version=1.0.0
+# This script is sourced into the interactive shell, possibly multiple times.
+# Do not make its variables readonly, and add any new ones to cleanup().
 
-script_name=$(basename ${BASH_SOURCE[0]})
-script_dir=$(dirname ${BASH_SOURCE[0]})
-script_path=${BASH_SOURCE[0]}
+SCRIPT_VERSION=1.0.0
+
+SCRIPT_NAME=$(basename ${BASH_SOURCE[0]})
+SCRIPT_DIR=$(dirname ${BASH_SOURCE[0]})
+SCRIPT_PATH=${BASH_SOURCE[0]}
 
 function echo_usage()
-{ 
-	echo "${script_name} - Version ${script_version}"
+{
+	echo "${SCRIPT_NAME} - Version ${SCRIPT_VERSION}"
 	echo ""
-	echo "This script will source the scripts in the ~/.basrc.d directory."
+	echo "Source the scripts in the ~/.bashrc.d directory."
 	echo ""
-	echo "Usage: source ${script_name}"
+	echo "Usage: source ${SCRIPT_NAME}"
 	echo ""
-	echo "  -h, --help     Output this help information."
-	echo "  -v, --verbose  Verbose output."
-	echo "      --version  Output the version."
-} 
+	echo "Options:"
+	echo "      --help     Output this help information."
+	echo "  -v, --version  Output the version."
+}
 
 # ANSI color escape sequences for use in echo_color().
-black='\e[30m'
-red='\e[31m'
-green='\e[32m'
-yellow='\e[33m'
-blue='\e[34m'
-magenta='\e[35m'
-cyan='\e[36m'
-white='\e[37m'
-reset='\e[0m'
+BLACK='\e[30m'
+RED='\e[31m'
+GREEN='\e[32m'
+YELLOW='\e[33m'
+BLUE='\e[34m'
+MAGENTA='\e[35m'
+CYAN='\e[36m'
+WHITE='\e[37m'
+RESET='\e[0m'
 
-# Echo color messages.
+# Echo a color message.
 # Echoing ANSI escape codes for color works, yet tput does not.
 # This may be caused by tput not being able to determine the terminal type.
 # Usage: echo_color color message
 function echo_color()
 {
-	color=${1}
-	message=${2}
-	echo -e "${color}${message}${reset}"
+	local color=${1}
+	local message=${2}
+	echo -e "${color}${message}${RESET}"
 }
 
-# Command-line switch variables.
-verbose=no
+# Echo an error message.
+# Usage: echo_error message
+function echo_error()
+{
+	local message=${1}
+	echo_color ${RED} "${SCRIPT_NAME}: Error: ${message}"
+}
 
-# NOTE: This requires GNU getopt. On Mac OS X and FreeBSD, you have to install this separately.
-ARGS=$(getopt -o hv -l help,verbose,version -n ${script_name} -- "${@}")
-if [ ${?} != 0 ]; then
+# Remove this script's variables and functions from the interactive shell.
+# Usage: cleanup
+function cleanup()
+{
+	unset -v SCRIPT_VERSION SCRIPT_NAME SCRIPT_DIR SCRIPT_PATH
+	unset -v BLACK RED GREEN YELLOW BLUE MAGENTA CYAN WHITE RESET
+	unset -v GETOPT_SHORT_OPTIONS GETOPT_LONG_OPTIONS PARSED_ARGS return_code
+	unset -f echo_usage echo_color echo_error cleanup
+}
+
+# Parse the options using GNU getopt.
+# On Mac OS X and FreeBSD, you have to install GNU getopt separately.
+GETOPT_SHORT_OPTIONS="v"
+GETOPT_LONG_OPTIONS="help,version"
+PARSED_ARGS=$(getopt -o ${GETOPT_SHORT_OPTIONS} -l ${GETOPT_LONG_OPTIONS} -n ${SCRIPT_NAME} -- "${@}")
+return_code=${?}
+if [ ${return_code} -ne 0 ]; then
+	echo_error "getopt returned ${return_code}" >&2
+	cleanup
 	return 1
 fi
 
-# The quotes around "${ARGS}" are necessary.
-eval set -- "${ARGS}"
+# Re-index positional arguments to match parsed structure.
+# The quotes around "${PARSED_ARGS}" are necessary.
+eval set -- "${PARSED_ARGS}"
 
 # Parse the command line arguments.
 while true; do
 	case "${1}" in
-		-h | --help)
+		--help)
 			echo_usage
+			cleanup
 			return 0
 			;;
-		-v | --verbose)
-			verbose=yes
-			shift
-			;;
-		--version)
-			echo "${script_version}"
+		-v | --version)
+			echo "${SCRIPT_VERSION}"
+			cleanup
 			return 0
 			;;
 		--)
@@ -75,13 +98,20 @@ while true; do
 	esac
 done
 if [ ${#} -gt 0 ]; then
-	echo "${script_name}: Error: Invalid argument: ${1}" >&2
-	echo_usage
+	while [ ${#} -gt 0 ]; do
+		echo_error "Invalid argument -- '${1}'" >&2
+		shift
+	done
+	cleanup
 	return 1
 fi
 
-for script in ${HOME}/.bashrc.d/*.sh; do
+# Clean up before sourcing, so as not to remove anything that the scripts define.
+cleanup
+
+for script in ~/.bashrc.d/*.sh; do
 	source ${script}
 done
+unset -v script
 
 return 0
